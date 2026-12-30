@@ -181,29 +181,29 @@ export function DashboardView({
   }
 
   return (
-    <div className="min-h-screen bg-slate-950 px-6 py-6 text-slate-100">
+    <div className="min-h-screen bg-slate-50 px-6 py-6 text-slate-900">
       <div className="mx-auto max-w-3xl space-y-5">
         {/* Account header */}
-        <header className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-800 bg-slate-900/80 p-5">
+        <header className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
           <div>
             <div className="flex items-center gap-2.5">
-              <h1 className="text-lg font-semibold text-white">
+              <h1 className="text-lg font-semibold text-slate-900">
                 {account.username || "已登录"}
               </h1>
-              <span className="rounded-full border border-slate-700 bg-slate-800 px-2.5 py-0.5 text-[11px] text-slate-300">
+              <span className="rounded-full border border-slate-200 bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-600">
                 {platformLabel(platform)}
               </span>
             </div>
-            <p className="mt-1 text-xs text-slate-400">
+            <p className="mt-1 text-xs text-slate-500">
               余额{" "}
-              <span className="font-semibold text-emerald-400">
+              <span className="font-semibold text-emerald-600">
                 {formatQuota(
                   account.quota,
                   account.quotaPerUnit,
                   account.displayInCurrency
                 )}
               </span>
-              <span className="mx-2 text-slate-600">|</span>
+              <span className="mx-2 text-slate-300">|</span>
               已用{" "}
               {formatQuota(
                 account.usedQuota,
@@ -217,7 +217,7 @@ export function DashboardView({
             <button
               type="button"
               onClick={handleWebTopup}
-              className="flex items-center gap-1.5 rounded-lg border border-blue-500/40 bg-blue-600/20 px-3 py-1.5 text-xs font-medium text-blue-200 hover:bg-blue-600/30"
+              className="flex items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-medium text-blue-700 hover:bg-blue-100"
             >
               <ExternalLink className="h-3.5 w-3.5" />
               在线充值
@@ -226,7 +226,7 @@ export function DashboardView({
               type="button"
               onClick={() => onRefresh()}
               title="刷新状态"
-              className="rounded-lg border border-slate-700 bg-slate-800 p-1.5 text-slate-300 hover:bg-slate-700"
+              className="rounded-lg border border-slate-200 bg-white p-1.5 text-slate-600 hover:bg-slate-100"
             >
               <RefreshCw className="h-4 w-4" />
             </button>
@@ -234,7 +234,7 @@ export function DashboardView({
               type="button"
               onClick={() => onLogout()}
               title="退出登录"
-              className="rounded-lg border border-slate-700 bg-slate-800 p-1.5 text-slate-300 hover:bg-slate-700"
+              className="rounded-lg border border-slate-200 bg-white p-1.5 text-slate-600 hover:bg-slate-100"
             >
               <LogOut className="h-4 w-4" />
             </button>
@@ -244,52 +244,52 @@ export function DashboardView({
         {/* Redemption code bar */}
         <form
           onSubmit={handleRedeem}
-          className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-800 bg-slate-900/60 p-3.5"
+          className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-white p-3.5 shadow-xs"
         >
           <input
             type="text"
             value={redeemInput}
             onChange={(e) => setRedeemInput(e.target.value)}
             placeholder="输入兑换码快速充值"
-            className="min-w-[200px] flex-1 rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-sm text-white outline-none focus:border-blue-500"
+            className="min-w-[200px] flex-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15"
           />
           <button
             type="submit"
             disabled={redeeming || !redeemInput.trim()}
-            className="rounded-lg bg-slate-800 px-4 py-1.5 text-xs font-medium text-slate-100 hover:bg-slate-700 disabled:opacity-50"
+            className="rounded-lg bg-slate-900 px-4 py-1.5 text-xs font-medium text-white hover:bg-slate-800 disabled:opacity-40"
           >
             {redeeming ? "兑换中..." : "兑换"}
           </button>
         </form>
 
         {/* Primary status-driven action card */}
-        <section className="rounded-2xl border border-slate-800 bg-slate-900/80 p-6">
+        <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-3.5">
-              <div className="text-[11px] text-slate-400">Codex 安装状态</div>
-              <div className="mt-1 text-sm font-medium text-white">
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+              <div className="text-[11px] text-slate-500">Codex 安装状态</div>
+              <div className="mt-1 text-sm font-medium text-slate-900">
                 {install.installed
                   ? `${install.localVersion || "已安装"} (${install.mode})`
                   : "未安装"}
               </div>
-              <div className="mt-0.5 text-[11px] text-slate-500">
+              <div className="mt-0.5 text-[11px] text-slate-400">
                 最新 {install.remoteVersion || "待获取"}
               </div>
             </div>
 
-            <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-3.5">
-              <div className="text-[11px] text-slate-400">中转站配置</div>
-              <div className="mt-1 text-sm font-medium text-white">
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+              <div className="text-[11px] text-slate-500">中转站配置</div>
+              <div className="mt-1 text-sm font-medium text-slate-900">
                 {config.configured ? "已配置 xygate" : "待配置"}
               </div>
-              <div className="mt-0.5 truncate text-[11px] text-slate-500">
+              <div className="mt-0.5 truncate text-[11px] text-slate-400">
                 {config.baseUrl || "https://xygate.xyz/v1"}
               </div>
             </div>
 
-            <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-3.5">
-              <div className="text-[11px] text-slate-400">连通性状态</div>
-              <div className="mt-1 text-sm font-medium text-white">
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+              <div className="text-[11px] text-slate-500">连通性状态</div>
+              <div className="mt-1 text-sm font-medium text-slate-900">
                 {connectivity
                   ? connectivity.ok
                     ? "可用"
@@ -298,20 +298,20 @@ export function DashboardView({
                     ? "待检测"
                     : "未就绪"}
               </div>
-              <div className="mt-0.5 text-[11px] text-slate-500">
+              <div className="mt-0.5 text-[11px] text-slate-400">
                 令牌 {account.hasToken ? account.tokenName : "安装时自动创建"}
               </div>
             </div>
           </div>
 
           {snapshot.manifestError && (
-            <div className="mt-4 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-200">
+            <div className="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
               拉取远程版本清单失败。{snapshot.manifestError}
             </div>
           )}
 
           {install.requiresAdmin && !install.isAdmin && (
-            <div className="mt-4 rounded-lg border border-sky-500/30 bg-sky-500/10 px-3 py-2 text-xs text-sky-200">
+            <div className="mt-4 rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-xs text-sky-800">
               当前 Windows 账号非管理员权限，安装器将自动采用便携解包模式并生成启动器。
             </div>
           )}
@@ -321,7 +321,7 @@ export function DashboardView({
               type="button"
               disabled={busy}
               onClick={handlePrimaryAction}
-              className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-500 disabled:opacity-60"
+              className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white shadow-xs transition hover:bg-blue-500 disabled:opacity-60"
             >
               {busy ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -338,8 +338,8 @@ export function DashboardView({
             <div
               className={`mt-4 rounded-lg border px-3 py-2 text-xs ${
                 feedback.kind === "ok"
-                  ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-200"
-                  : "border-rose-500/30 bg-rose-500/10 text-rose-200"
+                  ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                  : "border-rose-200 bg-rose-50 text-rose-700"
               }`}
             >
               {feedback.text}
@@ -347,7 +347,7 @@ export function DashboardView({
           )}
 
           {Object.keys(steps).length > 0 && (
-            <ul className="mt-5 space-y-2 border-t border-slate-800 pt-4">
+            <ul className="mt-5 space-y-2 border-t border-slate-200 pt-4">
               {STEP_LABELS.map(({ key, label }) => {
                 const ev = steps[key];
                 const status = ev?.status;
@@ -358,29 +358,31 @@ export function DashboardView({
                   >
                     <div className="flex items-center gap-2">
                       {status === "running" && (
-                        <Loader2 className="h-3.5 w-3.5 animate-spin text-blue-400" />
+                        <Loader2 className="h-3.5 w-3.5 animate-spin text-blue-600" />
                       )}
                       {status === "done" && (
-                        <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
+                        <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
                       )}
                       {status === "error" && (
-                        <XCircle className="h-3.5 w-3.5 text-rose-400" />
+                        <XCircle className="h-3.5 w-3.5 text-rose-600" />
                       )}
                       {status === "skipped" && (
-                        <CheckCircle2 className="h-3.5 w-3.5 text-slate-500" />
+                        <CheckCircle2 className="h-3.5 w-3.5 text-slate-400" />
                       )}
                       {!status && (
-                        <span className="h-3.5 w-3.5 rounded-full border border-slate-700" />
+                        <span className="h-3.5 w-3.5 rounded-full border border-slate-300" />
                       )}
                       <span
                         className={
-                          status === "running" ? "text-white" : "text-slate-300"
+                          status === "running"
+                            ? "font-medium text-slate-900"
+                            : "text-slate-700"
                         }
                       >
                         {label}
                       </span>
                     </div>
-                    <span className="max-w-[52%] truncate text-[11px] text-slate-400">
+                    <span className="max-w-[52%] truncate text-[11px] text-slate-500">
                       {ev?.message || ""}
                     </span>
                   </li>
@@ -391,11 +393,11 @@ export function DashboardView({
         </section>
 
         {/* Collapsible diagnostics */}
-        <section className="rounded-xl border border-slate-800 bg-slate-900/60">
+        <section className="rounded-xl border border-slate-200 bg-white shadow-xs">
           <button
             type="button"
             onClick={() => setDiagOpen((v) => !v)}
-            className="flex w-full items-center justify-between px-4 py-3 text-xs font-medium text-slate-300 hover:text-white"
+            className="flex w-full items-center justify-between px-4 py-3 text-xs font-medium text-slate-700 hover:text-slate-900"
           >
             <span className="flex items-center gap-2">
               <Wrench className="h-3.5 w-3.5" />
@@ -409,12 +411,12 @@ export function DashboardView({
           </button>
 
           {diagOpen && (
-            <div className="flex flex-wrap gap-2 border-t border-slate-800 px-4 py-3">
+            <div className="flex flex-wrap gap-2 border-t border-slate-200 px-4 py-3">
               <button
                 type="button"
                 disabled={busy}
                 onClick={handleSyncKey}
-                className="rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs text-slate-200 hover:bg-slate-700 disabled:opacity-50"
+                className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-50"
               >
                 重新同步 API Key
               </button>
@@ -422,7 +424,7 @@ export function DashboardView({
                 type="button"
                 disabled={busy || !config.hasApiKey}
                 onClick={handleTestConnectivity}
-                className="rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs text-slate-200 hover:bg-slate-700 disabled:opacity-50"
+                className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-50"
               >
                 测试连通性
               </button>
@@ -430,7 +432,7 @@ export function DashboardView({
                 type="button"
                 disabled={busy || !config.hasBackup}
                 onClick={handleRestoreBackup}
-                className="flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs text-slate-200 hover:bg-slate-700 disabled:opacity-50"
+                className="flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-50"
               >
                 <RotateCcw className="h-3 w-3" />
                 恢复原配置备份

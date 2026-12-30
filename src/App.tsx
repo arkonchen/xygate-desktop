@@ -47,8 +47,8 @@ export default function App() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-950 text-slate-300">
-        <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+      <div className="flex min-h-screen items-center justify-center bg-slate-50 text-slate-600">
+        <Loader2 className="mr-2 h-5 w-5 animate-spin text-blue-600" />
         <span className="text-sm">正在检测本机环境与中转站状态...</span>
       </div>
     );
@@ -56,8 +56,8 @@ export default function App() {
 
   if (initError || !snapshot) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-slate-950 px-6 text-center text-slate-200">
-        <p className="text-sm text-rose-300">
+      <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-slate-50 px-6 text-center text-slate-700">
+        <p className="text-sm text-rose-600">
           初始化失败。{initError || "未知错误"}
         </p>
         <button
@@ -66,7 +66,7 @@ export default function App() {
             setLoading(true);
             void refresh();
           }}
-          className="rounded-lg bg-blue-600 px-4 py-2 text-xs font-medium text-white hover:bg-blue-500"
+          className="rounded-lg bg-blue-600 px-4 py-2 text-xs font-medium text-white shadow-xs hover:bg-blue-500"
         >
           重试
         </button>
