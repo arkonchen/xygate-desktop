@@ -8,7 +8,7 @@ use std::time::Duration;
 use tokio::fs::{self, OpenOptions};
 use tokio::io::AsyncWriteExt;
 
-pub const DEFAULT_MANIFEST_URL: &str = "https://xygate.xyz/downloads/codex/latest/manifest.json";
+pub const DEFAULT_MANIFEST_URL: &str = "https://xygate.xyz/download/codex/latest/manifest.json";
 
 pub fn manifest_url() -> String {
     std::env::var("XYGATE_MANIFEST_URL")

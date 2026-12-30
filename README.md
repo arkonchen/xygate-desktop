@@ -7,14 +7,14 @@ Cross-platform Tauri v2 desktop client for macOS and Windows that logs in/regist
 - System keychain session storage via `keyring` (`xyz.xygate.desktop`).
 - Dynamic login/register UI driven by `GET /api/status` (`email_verification`, `turnstile_check`).
 - Redemption code top-up (`POST /api/user/topup`) and browser web top-up link with focus auto-refresh.
-- Manifest-driven download from `https://xygate.xyz/downloads/codex/latest/manifest.json` with HTTP `Range` resume, fallback URLs, and SHA-256 verification.
+- Manifest-driven download from `https://xygate.xyz/download/codex/latest/manifest.json` with HTTP `Range` resume, fallback URLs, and SHA-256 verification.
 - macOS DMG install/update (`hdiutil` + `ditto`) and Windows MSIX / non-admin portable install with launcher.
 - Idempotent atomic merge of `~/.codex/config.toml` and `~/.codex/auth.json` with one-time backup and restore.
 
 ## Environment overrides (development/testing)
 
 - `XYGATE_BASE_URL`: Overrides `https://xygate.xyz`.
-- `XYGATE_MANIFEST_URL`: Overrides `https://xygate.xyz/downloads/codex/latest/manifest.json`.
+- `XYGATE_MANIFEST_URL`: Overrides `https://xygate.xyz/download/codex/latest/manifest.json`.
 
 ## Local commands
 
