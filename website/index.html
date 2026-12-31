@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>XYGate Desktop — 一键安装 Codex</title>
+  <link rel="icon" href="/brand/logo.png" />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-muted: #f1f5f9;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --primary-soft-text: #1d4ed8;
+      --shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 12px 32px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+        "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 68px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand img {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      object-fit: cover;
+    }
+
+    .nav-link {
+      display: inline-flex;
+      align-items: center;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .nav-link:hover {
+      background: var(--surface-muted);
+      color: var(--text);
+    }
+
+    main {
+      padding: 64px 0 48px;
+      text-align: center;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary-soft-text);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    h1 {
+      margin: 20px auto 14px;
+      max-width: 680px;
+      font-size: clamp(30px, 5vw, 44px);
+      line-height: 1.18;
+      letter-spacing: -0.025em;
+    }
+
+    .subtitle {
+      margin: 0 auto;
+      max-width: 560px;
+      font-size: 15px;
+      line-height: 1.65;
+      color: var(--text-secondary);
+    }
+
+    .cta-panel {
+      margin: 34px auto 0;
+      max-width: 620px;
+      padding: 28px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+
+    .primary-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 14px 20px;
+      border-radius: 12px;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 600;
+      transition: background 0.15s ease, transform 0.08s ease;
+    }
+
+    .primary-btn:hover {
+      background: var(--primary-hover);
+    }
+
+    .primary-btn:active {
+      transform: translateY(1px);
+    }
+
+    .detected {
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .alt-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 20px;
+      text-align: left;
+    }
+
+    @media (max-width: 560px) {
+      .alt-grid {
+        grid-template-columns: 1fr;
+      }
+      main {
+        padding-top: 40px;
+      }
+      .cta-panel {
+        padding: 20px;
+      }
+    }
+
+    .alt-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 13px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .alt-card:hover {
+      border-color: #cbd5e1;
+      background: var(--surface-muted);
+    }
+
+    .alt-card.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .alt-title {
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .alt-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .alt-ext {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin: 44px auto 0;
+      max-width: 780px;
+      text-align: left;
+    }
+
+    @media (max-width: 680px) {
+      .steps {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .step-card {
+      padding: 18px 20px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      background: var(--surface-muted);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .step-title {
+      margin-top: 10px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .step-desc {
+      margin: 6px 0 0;
+      font-size: 12px;
+      line-height: 1.55;
+      color: var(--text-secondary);
+    }
+
+    details.notes {
+      margin: 24px auto 0;
+      max-width: 780px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      text-align: left;
+      overflow: hidden;
+    }
+
+    details.notes summary {
+      cursor: pointer;
+      list-style: none;
+      padding: 14px 18px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      user-select: none;
+    }
+
+    details.notes summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.notes[open] summary {
+      border-bottom: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .notes-body {
+      padding: 16px 18px;
+      font-size: 12.5px;
+      line-height: 1.65;
+      color: var(--text-secondary);
+    }
+
+    .notes-body p {
+      margin: 0 0 10px;
+    }
+
+    .notes-body p:last-child {
+      margin-bottom: 0;
+    }
+
+    .code-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 8px 0 12px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      color: var(--text);
+    }
+
+    .code-row span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .copy-btn {
+      flex-shrink: 0;
+      cursor: pointer;
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .copy-btn:hover {
+      color: var(--text);
+      background: #e2e8f0;
+    }
+
+    .hash-list {
+      margin-top: 14px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .hash-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      padding: 24px 0 40px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    footer a:hover {
+      color: var(--text);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <a class="brand" href="/">
+        <img src="/brand/logo.png" alt="XYGate" onerror="this.style.display='none'" />
+        <span>XYGate</span>
+      </a>
+      <a class="nav-link" href="/console">进入控制台 / 登录</a>
+    </header>
+
+    <main>
+      <span class="pill" id="version-pill">XYGate Desktop v0.1.0</span>
+      <h1>一键安装 Codex，自动配置中转与充值</h1>
+      <p class="subtitle">
+        下载 XYGate Desktop 并登录账号，自动拉取官方原版 Codex 安装包、创建专用 API Key 并完成本地配置。
+      </p>
+
+      <div class="cta-panel">
+        <a id="primary-btn" class="primary-btn" href="/download/desktop/0.1.0/xygate.Desktop_0.1.0_aarch64.dmg" download>
+          下载 macOS 版（Apple Silicon）
+        </a>
+        <div class="detected" id="detected-tip">支持 macOS 与 Windows，可从下方选择其他版本</div>
+
+        <div class="alt-grid" id="alt-grid">
+          <a class="alt-card" data-key="macos-arm64" href="/download/desktop/0.1.0/xygate.Desktop_0.1.0_aarch64.dmg" download>
+            <div>
+              <div class="alt-title">macOS (Apple Silicon)</div>
+              <div class="alt-meta" data-size="macos-arm64">M1 / M2 / M3 / M4 · 4.4 MB</div>
+            </div>
+            <span class="alt-ext">.dmg</span>
+          </a>
+          <a class="alt-card" data-key="macos-x64" href="/download/desktop/0.1.0/xygate.Desktop_0.1.0_x64.dmg" download>
+            <div>
+              <div class="alt-title">macOS (Intel)</div>
+              <div class="alt-meta" data-size="macos-x64">x86_64 · 4.5 MB</div>
+            </div>
+            <span class="alt-ext">.dmg</span>
+          </a>
+          <a class="alt-card" data-key="windows-x64-exe" href="/download/desktop/0.1.0/xygate.Desktop_0.1.0_x64-setup.exe" download>
+            <div>
+              <div class="alt-title">Windows (推荐)</div>
+              <div class="alt-meta" data-size="windows-x64-exe">Windows 10 / 11 x64 · 3.1 MB</div>
+            </div>
+            <span class="alt-ext">.exe</span>
+          </a>
+          <a class="alt-card" data-key="windows-x64-msi" href="/download/desktop/0.1.0/xygate.Desktop_0.1.0_x64_en-US.msi" download>
+            <div>
+              <div class="alt-title">Windows (MSI 安装包)</div>
+              <div class="alt-meta" data-size="windows-x64-msi">Windows 10 / 11 x64 · 4.4 MB</div>
+            </div>
+            <span class="alt-ext">.msi</span>
+          </a>
+        </div>
+      </div>
+
+      <section class="steps">
+        <div class="step-card">
+          <span class="step-num">1</span>
+          <div class="step-title">下载并打开客户端</div>
+          <p class="step-desc">客户端体积仅 3 到 5 MB，安装完成后打开 XYGate Desktop。</p>
+        </div>
+        <div class="step-card">
+          <span class="step-num">2</span>
+          <div class="step-title">登录或注册账号</div>
+          <p class="step-desc">凭据仅保存在系统钥匙串，可在客户端内使用兑换码或跳转网页充值。</p>
+        </div>
+        <div class="step-card">
+          <span class="step-num">3</span>
+          <div class="step-title">一键安装并启动 Codex</div>
+          <p class="step-desc">自动校验官方原包 SHA-256、创建专用 API Key 并原子写入本地配置。</p>
+        </div>
+      </section>
+
+      <details class="notes">
+        <summary>首次打开提示与 SHA-256 校验值（展开查看）</summary>
+        <div class="notes-body">
+          <p><strong>macOS 未签名提示</strong>：拖入 Applications 后如提示“无法验证开发者”或“应用已损坏”，可在“系统设置 → 隐私与安全性”点击“仍要打开”，或在终端执行以下命令：</p>
+          <div class="code-row">
+            <span>xattr -cr "/Applications/xygate Desktop.app"</span>
+            <button class="copy-btn" type="button" data-copy='xattr -cr "/Applications/xygate Desktop.app"'>复制</button>
+          </div>
+          <p><strong>Windows SmartScreen 提示</strong>：双击安装器如出现蓝屏保护提示，点击“更多信息 → 仍要运行”即可。</p>
+          <div class="hash-list" id="hash-list">
+            <div class="hash-label">SHA-256 校验值将在清单加载后自动显示，也可直接查看 <a href="/download/desktop/latest/SHA256SUMS.txt" style="text-decoration:underline;">SHA256SUMS.txt</a></div>
+          </div>
+        </div>
+      </details>
+    </main>
+
+    <footer>
+      <span>XYGate</span>
+      <a href="/console">控制台</a>
+      <a href="/download/desktop/latest/SHA256SUMS.txt">SHA256SUMS</a>
+      <a href="/download/codex/latest/manifest.json">Codex 镜像清单</a>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const LABEL_MAP = {
+        "macos-arm64": "下载 macOS 版（Apple Silicon）",
+        "macos-x64": "下载 macOS 版（Intel）",
+        "windows-x64-exe": "下载 Windows 版（.exe）",
+        "windows-x64-msi": "下载 Windows 版（.msi）"
+      };
+      const SUB_PREFIX = {
+        "macos-arm64": "M1 / M2 / M3 / M4",
+        "macos-x64": "x86_64",
+        "windows-x64-exe": "Windows 10 / 11 x64",
+        "windows-x64-msi": "Windows 10 / 11 x64"
+      };
+
+      function formatSize(bytes) {
+        if (!bytes || bytes <= 0) return "";
+        return (bytes / (1024 * 1024)).toFixed(1) + " MB";
+      }
+
+      function bindCopyButtons() {
+        document.querySelectorAll(".copy-btn").forEach(function (btn) {
+          if (btn.dataset.bound === "1") return;
+          btn.dataset.bound = "1";
+          btn.addEventListener("click", async function () {
+            const text = btn.getAttribute("data-copy") || "";
+            try {
+              await navigator.clipboard.writeText(text);
+            } catch (_) {
+              const ta = document.createElement("textarea");
+              ta.value = text;
+              ta.style.position = "fixed";
+              ta.style.opacity = "0";
+              document.body.appendChild(ta);
+              ta.select();
+              document.execCommand("copy");
+              document.body.removeChild(ta);
+            }
+            const prev = btn.textContent;
+            btn.textContent = "已复制";
+            setTimeout(function () { btn.textContent = prev; }, 1400);
+          });
+        });
+      }
+
+      async function detectPlatformKey() {
+        const ua = (navigator.userAgent || "").toLowerCase();
+        const plat = ((navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || "").toLowerCase();
+        if (/win/.test(plat) || /windows/.test(ua)) {
+          return "windows-x64-exe";
+        }
+        if (/mac/.test(plat) || (/mac os x/.test(ua) && !/iphone|ipad|ipod/.test(ua))) {
+          try {
+            if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) {
+              const info = await navigator.userAgentData.getHighEntropyValues(["architecture"]);
+              if (info.architecture === "x86") return "macos-x64";
+              if (info.architecture === "arm") return "macos-arm64";
+            }
+          } catch (_) {}
+          return "macos-arm64";
+        }
+        return null;
+      }
+
+      function applyRecommendation(key, manifest) {
+        if (!key) return;
+        const btn = document.getElementById("primary-btn");
+        const tip = document.getElementById("detected-tip");
+        const card = document.querySelector('.alt-card[data-key="' + key + '"]');
+        document.querySelectorAll(".alt-card").forEach(function (el) { el.classList.remove("active"); });
+        if (card) {
+          card.classList.add("active");
+          btn.href = card.getAttribute("href");
+        }
+        const entry = manifest && manifest.artifacts && manifest.artifacts[key];
+        const sizeLabel = entry ? " · " + formatSize(entry.size) : "";
+        btn.textContent = (LABEL_MAP[key] || "下载 XYGate Desktop") + sizeLabel;
+        if (key === "windows-x64-exe") {
+          tip.textContent = "已识别到 Windows 设备，推荐下载 .exe 安装器";
+        } else if (key === "macos-x64") {
+          tip.textContent = "已识别到 Intel macOS 设备";
+        } else if (key === "macos-arm64") {
+          tip.textContent = "已识别到 macOS 设备（默认推荐 Apple Silicon，Intel 请选下方）";
+        }
+      }
+
+      function renderHashes(manifest) {
+        const list = document.getElementById("hash-list");
+        if (!list || !manifest || !manifest.artifacts) return;
+        list.innerHTML = "";
+        Object.keys(manifest.artifacts).forEach(function (key) {
+          const item = manifest.artifacts[key];
+          if (!item || !item.sha256) return;
+          const wrap = document.createElement("div");
+          const label = document.createElement("div");
+          label.className = "hash-label";
+          label.textContent = item.filename;
+          const row = document.createElement("div");
+          row.className = "code-row";
+          const span = document.createElement("span");
+          span.textContent = item.sha256;
+          span.title = item.sha256;
+          const btn = document.createElement("button");
+          btn.className = "copy-btn";
+          btn.type = "button";
+          btn.setAttribute("data-copy", item.sha256);
+          btn.textContent = "复制";
+          row.appendChild(span);
+          row.appendChild(btn);
+          wrap.appendChild(label);
+          wrap.appendChild(row);
+          list.appendChild(wrap);
+        });
+        bindCopyButtons();
+      }
+
+      async function init() {
+        bindCopyButtons();
+        const detected = await detectPlatformKey();
+        let manifest = null;
+        try {
+          const res = await fetch("/download/desktop/latest/manifest.json", { cache: "no-store" });
+          if (res.ok) {
+            manifest = await res.json();
+            if (manifest.version) {
+              document.getElementById("version-pill").textContent = "XYGate Desktop v" + manifest.version;
+            }
+            if (manifest.artifacts) {
+              Object.keys(manifest.artifacts).forEach(function (key) {
+                const entry = manifest.artifacts[key];
+                const card = document.querySelector('.alt-card[data-key="' + key + '"]');
+                if (card && entry.url) card.href = entry.url;
+                const meta = document.querySelector('[data-size="' + key + '"]');
+                if (meta && entry.size) {
+                  meta.textContent = (SUB_PREFIX[key] || "") + " · " + formatSize(entry.size);
+                }
+              });
+            }
+            renderHashes(manifest);
+          }
+        } catch (_) {}
+        applyRecommendation(detected || "macos-arm64", manifest);
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
