@@ -35,16 +35,20 @@ pub fn inspect_config(codex_home: &Path, expected_base_url: &str) -> ConfigState
                 .get("model_provider")
                 .and_then(Item::as_str)
                 .unwrap_or("");
-            let url = doc
+            let provider_table = doc
                 .get("model_providers")
                 .and_then(Item::as_table)
                 .and_then(|t| t.get(PROVIDER_ID))
-                .and_then(Item::as_table)
+                .and_then(Item::as_table);
+            let url = provider_table
                 .and_then(|t| t.get("base_url"))
                 .and_then(Item::as_str)
                 .map(ToOwned::to_owned);
+            let has_stale_env_key = provider_table
+                .and_then(|t| t.get("env_key"))
+                .is_some();
             if let Some(ref u) = url {
-                configured = provider == PROVIDER_ID && u == expected_base_url;
+                configured = provider == PROVIDER_ID && u == expected_base_url && !has_stale_env_key;
             }
             base_url = url;
         }
@@ -105,7 +109,9 @@ pub fn apply_config(codex_home: &Path, base_url: &str, api_key: &str) -> Result<
     xygate_table["name"] = value(PROVIDER_NAME);
     xygate_table["base_url"] = value(base_url.trim_end_matches('/'));
     xygate_table["wire_api"] = value(WIRE_API);
-    xygate_table["env_key"] = value(API_KEY_ENV);
+    // Do not set env_key: GUI apps lack OPENAI_API_KEY in OS env, and Codex
+    // reads ~/.codex/auth.json automatically when requires_openai_auth = true.
+    xygate_table.remove("env_key");
     xygate_table["requires_openai_auth"] = value(true);
 
     write_file_atomic(&config_path, doc.to_string().as_bytes(), false)?;
@@ -192,6 +198,13 @@ mod tests {
         let original_toml = r#"model = "gpt-5"
 approval_policy = "on-request"
 
+[model_providers.xygate]
+name = "xygate"
+base_url = "https://xygate.xyz/v1"
+wire_api = "responses"
+env_key = "OPENAI_API_KEY"
+requires_openai_auth = true
+
 [projects."/tmp/demo"]
 trust_level = "trusted"
 "#;
@@ -211,6 +224,8 @@ trust_level = "trusted"
         assert!(second_toml.contains(r#"trust_level = "trusted""#));
         assert!(second_toml.contains(r#"model_provider = "xygate""#));
         assert!(second_toml.contains(r#"base_url = "https://xygate.xyz/v1""#));
+        assert!(second_toml.contains("requires_openai_auth = true"));
+        assert!(!second_toml.contains("env_key"));
 
         let backup_toml = fs::read_to_string(home.join("config.toml.xygate.bak")).unwrap();
         assert_eq!(backup_toml, original_toml);

@@ -41,11 +41,13 @@ pub fn detect_install(remote_version: Option<&str>, requires_admin: bool) -> Ins
     #[cfg(target_os = "macos")]
     {
         let candidates = [
+            Some(std::path::PathBuf::from("/Applications/ChatGPT.app")),
+            dirs::home_dir().map(|h| h.join("Applications").join("ChatGPT.app")),
             Some(std::path::PathBuf::from("/Applications/Codex.app")),
             dirs::home_dir().map(|h| h.join("Applications").join("Codex.app")),
         ];
         for app_path in candidates.into_iter().flatten() {
-            if app_path.is_dir() {
+            if app_path.is_dir() && is_codex_macos_bundle(&app_path) {
                 let local_version = read_macos_app_version(&app_path);
                 let update_available = match (local_version.as_deref(), remote_version) {
                     (Some(local), Some(remote)) => local != remote,
@@ -118,6 +120,24 @@ pub fn detect_install(remote_version: Option<&str>, requires_admin: bool) -> Ins
         is_admin: admin,
         requires_admin,
         update_available: false,
+    }
+}
+
+#[cfg(target_os = "macos")]
+fn is_codex_macos_bundle(app_path: &Path) -> bool {
+    let plist = app_path.join("Contents/Info.plist");
+    if !plist.exists() {
+        return false;
+    }
+    let output = std::process::Command::new("/usr/libexec/PlistBuddy")
+        .args(["-c", "Print :CFBundleIdentifier"])
+        .arg(&plist)
+        .output();
+    match output {
+        Ok(out) if out.status.success() => {
+            String::from_utf8_lossy(&out.stdout).trim() == "com.openai.codex"
+        }
+        _ => false,
     }
 }
 
@@ -233,9 +253,10 @@ fn install_macos_dmg(dmg_path: &Path) -> Result<String, String> {
             user_apps
         };
 
+        let app_name_str = app_name.to_string_lossy();
         let target_app = target_root.join(app_name);
-        let staging_app = target_root.join(".Codex.app.xygate-staging");
-        let old_app = target_root.join(".Codex.app.xygate-old");
+        let staging_app = target_root.join(format!(".xygate-staging-{app_name_str}"));
+        let old_app = target_root.join(format!(".xygate-old-{app_name_str}"));
         let _ = std::fs::remove_dir_all(&staging_app);
         let _ = std::fs::remove_dir_all(&old_app);
 

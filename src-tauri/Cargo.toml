@@ -1,6 +1,6 @@
 [package]
 name = "xygate-desktop"
-version = "0.1.0"
+version = "0.1.1"
 description = "One-click Codex installer and xygate relay configurator"
 edition = "2021"
 
