@@ -321,7 +321,7 @@ fn install_windows_portable(msix_path: &Path, target_version: &str) -> Result<St
     let mut archive = zip::ZipArchive::new(file).map_err(|e| format!("解析 MSIX 压缩包失败: {e}"))?;
     for i in 0..archive.len() {
         let mut entry = archive.by_index(i).map_err(|e| e.to_string())?;
-        let Some(rel_path) = entry.enclosed_name().map(Path::to_path_buf) else {
+        let Some(rel_path) = entry.enclosed_name() else {
             continue;
         };
         let out_path = staging_dir.join(rel_path);
