@@ -158,6 +158,59 @@
       color: var(--text-muted);
     }
 
+    .cli-box {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid #bfdbfe;
+      background: #f0f7ff;
+      text-align: left;
+    }
+
+    .cli-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: #1e40af;
+      margin-bottom: 8px;
+    }
+
+    .cli-cmd {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid #cbd5e1;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      color: var(--text);
+    }
+
+    .cli-cmd code {
+      overflow-x: auto;
+      white-space: nowrap;
+      font-family: inherit;
+    }
+
+    .cli-copy {
+      flex-shrink: 0;
+      cursor: pointer;
+      padding: 6px 12px;
+      border-radius: 7px;
+      border: none;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 600;
+      transition: background 0.15s ease;
+    }
+
+    .cli-copy:hover {
+      background: var(--primary-hover);
+    }
+
     .alt-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -403,6 +456,14 @@
         </a>
         <div class="detected" id="detected-tip">支持 macOS 与 Windows，可从下方选择其他版本</div>
 
+        <div class="cli-box" id="mac-cli-box">
+          <div class="cli-label">macOS 推荐：终端一键安装（免“已损坏”系统提示，自动校验 SHA-256）</div>
+          <div class="cli-cmd">
+            <code>curl -fsSL https://xygate.xyz/download/desktop/latest/install.sh | bash</code>
+            <button class="copy-btn cli-copy" type="button" data-copy="curl -fsSL https://xygate.xyz/download/desktop/latest/install.sh | bash">复制命令</button>
+          </div>
+        </div>
+
         <div class="alt-grid" id="alt-grid">
           <a class="alt-card" data-key="macos-arm64" href="/download/desktop/0.1.0/xygate.Desktop_0.1.0_aarch64.dmg" download>
             <div>
@@ -545,6 +606,7 @@
         if (!key) return;
         const btn = document.getElementById("primary-btn");
         const tip = document.getElementById("detected-tip");
+        const cliBox = document.getElementById("mac-cli-box");
         const card = document.querySelector('.alt-card[data-key="' + key + '"]');
         document.querySelectorAll(".alt-card").forEach(function (el) { el.classList.remove("active"); });
         if (card) {
@@ -554,12 +616,15 @@
         const entry = manifest && manifest.artifacts && manifest.artifacts[key];
         const sizeLabel = entry ? " · " + formatSize(entry.size) : "";
         btn.textContent = (LABEL_MAP[key] || "下载 XYGate Desktop") + sizeLabel;
+        if (cliBox) {
+          cliBox.hidden = key === "windows-x64-exe";
+        }
         if (key === "windows-x64-exe") {
           tip.textContent = "已识别到 Windows 设备，推荐下载 .exe 安装器";
         } else if (key === "macos-x64") {
-          tip.textContent = "已识别到 Intel macOS 设备";
+          tip.textContent = "已识别到 Intel macOS 设备，推荐复制下方命令安装";
         } else if (key === "macos-arm64") {
-          tip.textContent = "已识别到 macOS 设备（默认推荐 Apple Silicon，Intel 请选下方）";
+          tip.textContent = "已识别到 macOS 设备，推荐复制下方命令安装（自动匹配 Apple Silicon / Intel）";
         }
       }
 

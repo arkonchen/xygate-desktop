@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-version="${1:?Usage: deploy-desktop-release.sh <version> <artifacts_dir> <website_index_path>}"
-artifacts_dir="${2:?Usage: deploy-desktop-release.sh <version> <artifacts_dir> <website_index_path>}"
+version="${1:?Usage: deploy-desktop-release.sh <version> <artifacts_dir> <website_index_path> [website_install_sh]}"
+artifacts_dir="${2:?Usage: deploy-desktop-release.sh <version> <artifacts_dir> <website_index_path> [website_install_sh]}"
 website_index="${3:-website/index.html}"
+website_install_sh="${4:-website/install.sh}"
 
 deploy_mode="${DEPLOY_MODE:-ssh}"
 target_dir="${ALIYUN_TARGET_DIR:-/opt/new-api/downloads}"
@@ -117,6 +118,12 @@ print(f"Staged xygate-desktop v{version} ({len(artifacts)} artifacts)")
 PY
 
 cp "$website_index" "$stage_root/desktop/index.html"
+has_install_sh=0
+if [[ -f "$website_install_sh" ]]; then
+  cp "$website_install_sh" "$stage_root/desktop/latest/install.sh"
+  chmod 755 "$stage_root/desktop/latest/install.sh"
+  has_install_sh=1
+fi
 
 case "$deploy_mode" in
   local)
@@ -135,6 +142,10 @@ case "$deploy_mode" in
 
     cp "$stage_root/desktop/index.html" "$desktop_root/.index.html.tmp.$$"
     mv "$desktop_root/.index.html.tmp.$$" "$desktop_root/index.html"
+    if [[ "$has_install_sh" -eq 1 ]]; then
+      cp "$stage_root/desktop/latest/install.sh" "$desktop_root/latest/.install.sh.tmp.$$"
+      mv "$desktop_root/latest/.install.sh.tmp.$$" "$desktop_root/latest/install.sh"
+    fi
     cp "$stage_root/desktop/latest/SHA256SUMS.txt" "$desktop_root/latest/.SHA256SUMS.txt.tmp.$$"
     mv "$desktop_root/latest/.SHA256SUMS.txt.tmp.$$" "$desktop_root/latest/SHA256SUMS.txt"
     cp "$stage_root/desktop/latest/manifest.json" "$desktop_root/latest/.manifest.json.tmp.$$"
@@ -193,6 +204,10 @@ fi
 EOF
 
     rsync -az -e "ssh ${ssh_opts[*]}" "$stage_root/desktop/index.html" "${remote}:${desktop_root}/.index.html.tmp"
+    if [[ "$has_install_sh" -eq 1 ]]; then
+      rsync -az -e "ssh ${ssh_opts[*]}" "$stage_root/desktop/latest/install.sh" "${remote}:${desktop_root}/latest/.install.sh.tmp"
+      ssh "${ssh_opts[@]}" "$remote" "chmod 755 '${desktop_root}/latest/.install.sh.tmp' && mv '${desktop_root}/latest/.install.sh.tmp' '${desktop_root}/latest/install.sh'"
+    fi
     rsync -az -e "ssh ${ssh_opts[*]}" "$stage_root/desktop/latest/SHA256SUMS.txt" "${remote}:${desktop_root}/latest/.SHA256SUMS.txt.tmp"
     rsync -az -e "ssh ${ssh_opts[*]}" "$stage_root/desktop/latest/manifest.json" "${remote}:${desktop_root}/latest/.manifest.json.tmp"
     ssh "${ssh_opts[@]}" "$remote" "mv '${desktop_root}/.index.html.tmp' '${desktop_root}/index.html' && mv '${desktop_root}/latest/.SHA256SUMS.txt.tmp' '${desktop_root}/latest/SHA256SUMS.txt' && mv '${desktop_root}/latest/.manifest.json.tmp' '${desktop_root}/latest/manifest.json'"

@@ -22,9 +22,10 @@ ALIYUN_TARGET_DIR="$target_dir" \
 DOWNLOAD_BASE_URL="https://xygate.xyz/download" \
 KEEP_RELEASES=2 \
 PUBLISHED_AT="2026-12-31T08:30:00Z" \
-bash "$script_dir/deploy-desktop-release.sh" "v0.1.0" "$artifacts_dir" "$repo_root/website/index.html"
+bash "$script_dir/deploy-desktop-release.sh" "v0.1.0" "$artifacts_dir" "$repo_root/website/index.html" "$repo_root/website/install.sh"
 
 test -f "$target_dir/desktop/index.html"
+test -f "$target_dir/desktop/latest/install.sh"
 test -f "$target_dir/desktop/latest/manifest.json"
 test -f "$target_dir/desktop/latest/SHA256SUMS.txt"
 test -f "$target_dir/desktop/0.1.0/xygate.Desktop_0.1.0_aarch64.dmg"

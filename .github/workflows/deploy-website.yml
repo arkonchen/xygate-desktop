@@ -1,0 +1,53 @@
+name: Deploy Website
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "website/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: xygate-desktop-website
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy index.html and install.sh to Aliyun
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check script syntax
+        run: bash -n website/install.sh
+
+      - name: Upload website files atomically
+        env:
+          ALIYUN_HOST: ${{ secrets.ALIYUN_HOST }}
+          ALIYUN_USER: ${{ secrets.ALIYUN_USER }}
+          ALIYUN_SSH_PORT: ${{ secrets.ALIYUN_SSH_PORT || '22' }}
+          ALIYUN_TARGET_DIR: ${{ secrets.ALIYUN_TARGET_DIR || '/opt/new-api/downloads' }}
+          ALIYUN_SSH_KEY: ${{ secrets.ALIYUN_SSH_KEY }}
+        run: |
+          set -euo pipefail
+          if [[ -z "${ALIYUN_SSH_KEY:-}" || -z "${ALIYUN_HOST:-}" || -z "${ALIYUN_USER:-}" ]]; then
+            echo "Aliyun deploy secrets not configured; skipping website deploy."
+            exit 0
+          fi
+          key_file="$(mktemp)"
+          trap 'rm -f "$key_file"' EXIT
+          chmod 600 "$key_file"
+          printf '%s\n' "$ALIYUN_SSH_KEY" > "$key_file"
+
+          ssh_opts=(-p "$ALIYUN_SSH_PORT" -i "$key_file" -o StrictHostKeyChecking=accept-new)
+          remote="${ALIYUN_USER}@${ALIYUN_HOST}"
+          desktop_root="${ALIYUN_TARGET_DIR%/}/desktop"
+
+          ssh "${ssh_opts[@]}" "$remote" "mkdir -p '$desktop_root/latest'"
+          rsync -az -e "ssh ${ssh_opts[*]}" website/index.html "${remote}:${desktop_root}/.index.html.tmp"
+          rsync -az -e "ssh ${ssh_opts[*]}" website/install.sh "${remote}:${desktop_root}/latest/.install.sh.tmp"
+          ssh "${ssh_opts[@]}" "$remote" "chmod 644 '${desktop_root}/.index.html.tmp' && mv '${desktop_root}/.index.html.tmp' '${desktop_root}/index.html' && chmod 755 '${desktop_root}/latest/.install.sh.tmp' && mv '${desktop_root}/latest/.install.sh.tmp' '${desktop_root}/latest/install.sh'"
+          echo "Website deploy complete."

@@ -98,4 +98,4 @@ jobs:
           trap 'rm -f "$key_file"' EXIT
           chmod 600 "$key_file"
           printf '%s\n' "$ALIYUN_SSH_KEY" > "$key_file"
-          ALIYUN_SSH_KEY_FILE="$key_file" bash scripts/deploy-desktop-release.sh "$version" dist/installers website/index.html
+          ALIYUN_SSH_KEY_FILE="$key_file" bash scripts/deploy-desktop-release.sh "$version" dist/installers website/index.html website/install.sh
